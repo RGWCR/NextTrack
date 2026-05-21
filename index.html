@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NextTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06060a;
+  --s1: #0d0d14;
+  --s2: #13131d;
+  --s3: #1a1a28;
+  --b1: rgba(255,255,255,.05);
+  --b2: rgba(255,255,255,.1);
+  --b3: rgba(255,255,255,.16);
+  --tx: #eeeef5;
+  --mt: #3a3a52;
+  --ac: #a78bfa;
+  --ac2: #7c3aed;
+  --acg: rgba(167,139,250,.2);
+  --red: #f87171;
+  --grn: #4ade80;
+  --ylw: #fbbf24;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: 'JetBrains Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(167,139,250,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167,139,250,.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 28px 18px 100px;
+  position: relative;
+  z-index: 1;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.logo {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 900;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--ac);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 16px var(--acg), inset 0 0 8px rgba(167,139,250,.1);
+  animation: spin-ring 4s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin-ring {
+  0%, 100% { box-shadow: 0 0 16px var(--acg), inset 0 0 8px rgba(167,139,250,.1); }
+  50% { box-shadow: 0 0 28px rgba(167,139,250,.5), inset 0 0 14px rgba(167,139,250,.2); }
+}
+.logo-ring-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ac);
+}
+.topstats {
+  display: flex;
+  gap: 6px;
+}
+.chip {
+  background: var(--s1);
+  border: 1px solid var(--b2);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: .3px;
+  color: rgba(255,255,255,.35);
+}
+.chip b { color: var(--tx); font-weight: 500; }
+.chip.hot b { color: var(--ac); }
+.loginbtn {
+  background: var(--s1);
+  border: 1px solid var(--b2);
+  border-radius: 8px;
+  color: rgba(255,255,255,.55);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  max-width: 92px;
+  overflow: hidden;
+  padding: 6px 9px;
+  text-overflow: ellipsis;
+  transition: border-color .15s, color .15s, background .15s;
+  white-space: nowrap;
+}
+.loginbtn:hover {
+  background: var(--s2);
+  border-color: var(--b3);
+  color: var(--tx);
+}
+.loginbtn.on {
+  border-color: rgba(167,139,250,.45);
+  color: var(--ac);
+}
+.genre-section { margin-bottom: 20px; }
+.genre-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,.25);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.genre-track {
+  position: relative;
+  height: 36px;
+  background: var(--s1);
+  border: 1px solid var(--b2);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+.genre-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, var(--ac2), var(--ac));
+  border-radius: 10px;
+  transition: width .35s cubic-bezier(.16,1,.3,1);
+  opacity: .18;
+}
+.genre-options {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.genre-opt {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: rgba(255,255,255,.3);
+  letter-spacing: .3px;
+  cursor: pointer;
+  transition: color .2s;
+  position: relative;
+  z-index: 1;
+}
+.genre-opt.active {
+  color: var(--tx);
+  font-weight: 500;
+}
+.genre-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  background: linear-gradient(135deg, var(--ac2), var(--ac));
+  border-radius: 7px;
+  transition: left .35s cubic-bezier(.16,1,.3,1), width .35s cubic-bezier(.16,1,.3,1);
+  box-shadow: 0 0 18px var(--acg);
+  pointer-events: none;
+}
+.card, .rescard {
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.card {
+  padding: 22px 20px 18px;
+  margin-bottom: 12px;
+}
+.card::before, .rescard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(167,139,250,.4), transparent);
+}
+.card-inner-glow {
+  position: absolute;
+  top: -70px;
+  right: -70px;
+  width: 210px;
+  height: 210px;
+  background: radial-gradient(circle, rgba(167,139,250,.05) 0%, transparent 68%);
+  pointer-events: none;
+}
+.trow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.tart {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--s2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all .3s;
+  position: relative;
+  overflow: hidden;
+}
+.tart::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(167,139,250,.1), transparent);
+}
+.tart.on {
+  border: 1.5px solid var(--ac);
+  box-shadow: 0 0 22px var(--acg);
+}
+.tart-q {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 900;
+  font-size: 20px;
+  color: rgba(255,255,255,.08);
+}
+.tmeta { flex: 1; min-width: 0; }
+.ttitle {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+.tartist { font-size: 10px; color: rgba(255,255,255,.35); }
+.rbadge { text-align: right; flex-shrink: 0; }
+.rbadge-n {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 900;
+  font-size: 24px;
+  color: var(--ac);
+  line-height: 1;
+}
+.rbadge-l {
+  font-size: 8px;
+  color: var(--mt);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--s2);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 10px;
+  color: rgba(255,255,255,.35);
+  min-height: 34px;
+}
+.sdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mt);
+  flex-shrink: 0;
+  transition: all .3s;
+}
+.sdot.searching { background: var(--ylw); box-shadow: 0 0 8px rgba(251,191,36,.4); animation: blink .8s infinite; }
+.sdot.ready { background: var(--grn); box-shadow: 0 0 8px rgba(74,222,128,.35); }
+.sdot.playing { background: var(--ac); box-shadow: 0 0 10px var(--acg); animation: blink .6s infinite; }
+.sdot.error { background: var(--red); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.15} }
+.waveform {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+.wbar {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--s3);
+  min-height: 3px;
+  transition: background .06s;
+}
+.wbar.lit { background: var(--ac); }
+.pbrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.playbtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ac2), var(--ac));
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform .15s, box-shadow .15s, opacity .2s;
+  box-shadow: 0 4px 20px var(--acg);
+}
+.playbtn:hover { transform: scale(1.08); box-shadow: 0 4px 30px rgba(167,139,250,.45); }
+.playbtn:active { transform: scale(.92); }
+.playbtn.loading {
+  background: var(--s2);
+  box-shadow: none;
+  cursor: default;
+  animation: pulse 1.2s infinite;
+}
+.playbtn svg {
+  width: 17px;
+  height: 17px;
+  fill: #fff;
+}
+.playbtn.loading svg { fill: rgba(255,255,255,.3); }
+@keyframes pulse { 0%,100%{opacity:.35} 50%{opacity:.9} }
+.durinfo { font-size: 10px; color: rgba(255,255,255,.3); flex: 1; }
+.fbadge {
+  font-size: 10px;
+  color: rgba(255,255,255,.4);
+  background: var(--s2);
+  border: 1px solid var(--b1);
+  border-radius: 6px;
+  padding: 4px 9px;
+  flex-shrink: 0;
+}
+.fbadge em { color: var(--ac); font-style: normal; }
+.attrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.adot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--b2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: rgba(255,255,255,.2);
+  transition: all .2s;
+}
+.adot.cur {
+  border-color: var(--ac);
+  color: var(--ac);
+  box-shadow: 0 0 10px var(--acg);
+}
+.adot.bad {
+  border-color: var(--red);
+  background: rgba(248,113,113,.1);
+  color: var(--red);
+}
+.adot.skp { border-color: var(--mt); color: rgba(255,255,255,.2); }
+.alabel {
+  font-size: 10px;
+  color: rgba(255,255,255,.2);
+  margin-left: 4px;
+}
+.insec { margin-bottom: 12px; }
+.inrow {
+  position: relative;
+  margin-bottom: 8px;
+}
+.sico {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255,255,255,.2);
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+}
+.ainput {
+  width: 100%;
+  background: var(--s1);
+  border: 1px solid var(--b2);
+  border-radius: 10px;
+  padding: 13px 13px 13px 40px;
+  color: var(--tx);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  outline: none;
+  transition: border-color .2s, background .2s;
+  letter-spacing: .2px;
+}
+.ainput:focus { border-color: rgba(167,139,250,.45); background: var(--s2); }
+.ainput::placeholder { color: rgba(255,255,255,.18); }
+.ainput.ok { border-color: var(--grn); background: rgba(74,222,128,.04); }
+.ainput.no { border-color: var(--red); background: rgba(248,113,113,.04); animation: shake .3s; }
+.ainput:disabled { opacity: .4; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+.suggs {
+  background: var(--s2);
+  border: 1px solid var(--b2);
+  border-radius: 10px;
+  overflow: hidden auto;
+  margin-top: 4px;
+  max-height: 220px;
+}
+.suggs::-webkit-scrollbar { width: 3px; }
+.suggs::-webkit-scrollbar-thumb {
+  background: var(--b2);
+  border-radius: 3px;
+}
+.sugitem {
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--b1);
+  transition: background .1s;
+}
+.sugitem:last-child { border-bottom: none; }
+.sugitem:hover { background: rgba(255,255,255,.04); }
+.sugico {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--s3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.sug-t { font-size: 12px; color: var(--tx); }
+.sug-a {
+  font-size: 10px;
+  color: rgba(255,255,255,.3);
+  margin-top: 1px;
+}
+.actrow {
+  display: flex;
+  gap: 8px;
+}
+.btncheck {
+  flex: 1;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--ac2), var(--ac));
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: transform .1s, box-shadow .15s;
+  box-shadow: 0 4px 20px var(--acg);
+}
+.btncheck:hover { box-shadow: 0 4px 30px rgba(167,139,250,.45); }
+.btncheck:active { transform: scale(.98); }
+.btncheck:disabled {
+  background: var(--s2);
+  color: rgba(255,255,255,.2);
+  box-shadow: none;
+  cursor: default;
+}
+.btnskip {
+  padding: 13px 17px;
+  background: transparent;
+  color: rgba(255,255,255,.3);
+  border: 1px solid var(--b2);
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btnskip:hover { border-color: var(--b3); color: var(--tx); }
+.btnskip:disabled { opacity: .3; cursor: default; }
+.rescard {
+  padding: 30px 20px;
+  margin-bottom: 12px;
+  text-align: center;
+  animation: sup .4s cubic-bezier(.16,1,.3,1);
+}
+@keyframes sup {
+  from { opacity:0; transform:translateY(16px) scale(.96); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+.resico {
+  font-size: 44px;
+  margin-bottom: 14px;
+  display: block;
+}
+.reslbl {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 900;
+  font-size: 28px;
+  margin-bottom: 6px;
+  line-height: 1;
+}
+.reslbl.w { color: var(--ac); }
+.reslbl.l { color: var(--red); }
+.restinfo {
+  font-size: 12px;
+  color: rgba(255,255,255,.35);
+}
+.restinfo strong {
+  color: #ccc;
+  font-weight: 500;
+}
+.respts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--s2);
+  border: 1px solid var(--b1);
+  border-radius: 100px;
+  padding: 7px 16px;
+  margin: 14px 0 20px;
+  font-size: 11px;
+  color: var(--ac);
+}
+.respts span {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+}
+.btnnext {
+  width: 100%;
+  padding: 13px;
+  background: var(--tx);
+  color: var(--bg);
+  border: none;
+  border-radius: 10px;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .3px;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.btnnext:hover { background: #fff; }
+.btnnext:active { transform: scale(.98); }
+.histsec { margin-top: 18px; }
+.histlbl {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,.2);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.histlist {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.histitem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 10px;
+  padding: 10px 14px;
+  opacity: .75;
+}
+.hdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.hdot.w { background: var(--ac); }
+.hdot.l { background: var(--red); }
+.hinfo { flex: 1; min-width: 0; }
+.ht {
+  font-size: 11px;
+  color: rgba(255,255,255,.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ha {
+  font-size: 9px;
+  color: rgba(255,255,255,.2);
+  margin-top: 2px;
+}
+.hp {
+  font-size: 11px;
+  color: rgba(255,255,255,.25);
+  flex-shrink: 0;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0,0,0,.62);
+  backdrop-filter: blur(10px);
+}
+.modal.show { display: flex; }
+.loginbox {
+  width: min(100%, 360px);
+  background: var(--s1);
+  border: 1px solid var(--b2);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 22px 60px rgba(0,0,0,.35);
+}
+.loginhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.logintitle {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+.xbtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--b2);
+  background: transparent;
+  color: rgba(255,255,255,.45);
+  cursor: pointer;
+}
+.xbtn:hover { color: var(--tx); border-color: var(--b3); }
+.loginhint {
+  color: rgba(255,255,255,.35);
+  font-size: 11px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.auth-tab {
+  background: var(--s2);
+  border: 1px solid var(--b1);
+  border-radius: 8px;
+  color: rgba(255,255,255,.35);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 10px;
+}
+.auth-tab.active {
+  border-color: rgba(167,139,250,.45);
+  color: var(--tx);
+  box-shadow: 0 0 14px var(--acg);
+}
+.auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.loginerr {
+  min-height: 18px;
+  color: var(--red);
+  font-size: 10px;
+  margin-top: 8px;
+}
+.logoutbtn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  background: transparent;
+  border: 1px solid var(--b2);
+  border-radius: 10px;
+  color: rgba(255,255,255,.35);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+.logoutbtn:hover { color: var(--tx); border-color: var(--b3); }
+@keyframes spop {
+  0% { opacity:1; transform:translateX(-50%) translateY(0) scale(.8); }
+  60% { opacity:1; }
+  100% { opacity:0; transform:translateX(-50%) translateY(-90px) scale(1.4); }
+}
+@media (max-width: 420px) {
+  .app { padding-inline: 14px; }
+  .genre-opt { font-size: 8px; }
+  .chip { padding-inline: 7px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-ring"><div class="logo-ring-dot"></div></div>
+      NextTrack
+    </div>
+    <div class="topstats">
+      <div class="chip hot">🔥<b id="sStreak">0</b></div>
+      <div class="chip"><b id="sScore">0</b>pts</div>
+      <div class="chip">#<b id="sRound">1</b></div>
+      <button class="loginbtn" id="loginBtn" type="button">Login</button>
+    </div>
+  </div>
+
+  <div class="genre-section">
+    <div class="genre-label">Gatunek</div>
+    <div class="genre-track" id="genreTrack">
+      <div class="genre-fill" id="genreFill"></div>
+      <div class="genre-thumb" id="genreThumb"></div>
+      <div class="genre-options" id="genreOptions"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-inner-glow"></div>
+    <div class="trow">
+      <div class="tart" id="tArt"><span class="tart-q">?</span></div>
+      <div class="tmeta">
+        <div class="ttitle" id="tTitle">— — —</div>
+        <div class="tartist" id="tArtist">Odgadnij utwór</div>
+      </div>
+      <div class="rbadge">
+        <div class="rbadge-n" id="rNum">1</div>
+        <div class="rbadge-l">runda</div>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <div class="sdot searching" id="sdot"></div>
+      <span id="stxt">Inicjalizacja...</span>
+    </div>
+
+    <div class="waveform" id="waveform"></div>
+
+    <div class="pbrow">
+      <button class="playbtn loading" id="playBtn" type="button" aria-label="Odtwórz fragment">
+        <svg viewBox="0 0 24 24"><path id="playPath" d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="durinfo" id="durInfo">Ładowanie...</div>
+      <div class="fbadge">frag. <em id="fragSec">1s</em></div>
+    </div>
+
+    <div class="attrow">
+      <div class="adot cur" id="d0">1</div>
+      <div class="adot" id="d1">2</div>
+      <div class="adot" id="d2">3</div>
+      <div class="adot" id="d3">4</div>
+      <div class="adot" id="d4">5</div>
+      <div class="adot" id="d5">6</div>
+      <span class="alabel" id="attLabel">6 prób</span>
+    </div>
+  </div>
+
+  <div class="insec" id="insec">
+    <div class="inrow">
+      <svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input class="ainput" id="ainput" placeholder="Tytuł lub wykonawca..." autocomplete="off">
+    </div>
+    <div class="suggs" id="suggs" style="display:none"></div>
+    <div class="actrow">
+      <button class="btncheck" id="btnSub" type="button">SPRAWDŹ</button>
+      <button class="btnskip" id="btnSkip" type="button">POMIŃ →</button>
+    </div>
+  </div>
+
+  <div id="resbox" style="display:none">
+    <div class="rescard">
+      <span class="resico" id="resIco">🎯</span>
+      <div class="reslbl" id="resLbl">TRAFIŁEŚ!</div>
+      <div class="restinfo"><strong id="resTit">—</strong> &middot; <span id="resArt">—</span></div>
+      <div class="respts"><span id="resPts">0</span> punktów</div>
+      <button class="btnnext" id="btnNext" type="button">NASTĘPNY UTWÓR →</button>
+    </div>
+  </div>
+
+  <div class="histsec">
+    <div class="histlbl">Historia</div>
+    <div class="histlist" id="histList">
+      <div style="font-size:11px;color:rgba(255,255,255,.15);padding:14px 0;text-align:center">Brak historii</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="loginModal" aria-hidden="true">
+  <div class="loginbox">
+    <div class="loginhead">
+      <div class="logintitle" id="authTitle">Logowanie</div>
+      <button class="xbtn" id="loginClose" type="button" aria-label="Zamknij" onclick="closeLogin()">×</button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" type="button" onclick="setAuthMode('login')">Logowanie</button>
+      <button class="auth-tab" id="tabRegister" type="button" onclick="setAuthMode('register')">Rejestracja</button>
+    </div>
+    <div class="loginhint" id="authHint">Zaloguj się na istniejące konto.</div>
+    <div class="auth-fields">
+      <div class="inrow">
+        <svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.2-6 8-6s6.5 2 8 6"/>
+        </svg>
+        <input class="ainput" id="loginName" placeholder="Nazwa użytkownika..." autocomplete="username">
+      </div>
+      <div class="inrow">
+        <svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+        </svg>
+        <input class="ainput" id="loginPass" placeholder="Hasło..." type="password" autocomplete="current-password">
+      </div>
+      <div class="inrow" id="pass2Row" style="display:none">
+        <svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M20 6 9 17l-5-5"/>
+        </svg>
+        <input class="ainput" id="loginPass2" placeholder="Powtórz hasło..." type="password" autocomplete="new-password">
+      </div>
+    </div>
+    <button class="btncheck" id="loginSave" type="button" onclick="authSubmit()">ZALOGUJ</button>
+    <button class="logoutbtn" id="logoutBtn" type="button" onclick="logout()">WYLOGUJ</button>
+    <div class="loginerr" id="loginErr"></div>
+  </div>
+</div>
+
+<script>
+const TRACKS = [
+  {t:"HUMBLE.",a:"Kendrick Lamar",g:"us",e:"🎤"},{t:"DNA.",a:"Kendrick Lamar",g:"us",e:"🧬"},
+  {t:"King Kunta",a:"Kendrick Lamar",g:"us",e:"👑"},{t:"Swimming Pools",a:"Kendrick Lamar",g:"us",e:"🏊"},
+  {t:"Money Trees",a:"Kendrick Lamar",g:"us",e:"💵"},{t:"Alright",a:"Kendrick Lamar",g:"us",e:"✊"},
+  {t:"ELEMENT.",a:"Kendrick Lamar",g:"us",e:"🔥"},{t:"m.A.A.d city",a:"Kendrick Lamar",g:"us",e:"🌆"},
+  {t:"Not Like Us",a:"Kendrick Lamar",g:"us",e:"🎯"},{t:"Poetic Justice",a:"Kendrick Lamar",g:"us",e:"⚖️"},
+  {t:"God's Plan",a:"Drake",g:"us",e:"🙏"},{t:"Hotline Bling",a:"Drake",g:"us",e:"📞"},
+  {t:"One Dance",a:"Drake",g:"rb",e:"💃"},{t:"Started From the Bottom",a:"Drake",g:"us",e:"📈"},
+  {t:"In My Feelings",a:"Drake",g:"rb",e:"💛"},{t:"Passionfruit",a:"Drake",g:"rb",e:"🍈"},
+  {t:"Hold On We're Going Home",a:"Drake",g:"rb",e:"🏠"},{t:"Best I Ever Had",a:"Drake",g:"us",e:"🏆"},
+  {t:"Rich Flex",a:"Drake",g:"trap",e:"💪"},{t:"Jimmy Cooks",a:"Drake",g:"us",e:"👨‍🍳"},
+  {t:"Sicko Mode",a:"Travis Scott",g:"trap",e:"🔥"},{t:"Goosebumps",a:"Travis Scott",g:"trap",e:"🔱"},
+  {t:"Antidote",a:"Travis Scott",g:"trap",e:"💊"},{t:"BUTTERFLY EFFECT",a:"Travis Scott",g:"trap",e:"🦋"},
+  {t:"HIGHEST IN THE ROOM",a:"Travis Scott",g:"trap",e:"🚀"},{t:"FE!N",a:"Travis Scott",g:"trap",e:"😈"},
+  {t:"Franchise",a:"Travis Scott",g:"trap",e:"🏪"},{t:"POWER",a:"Kanye West",g:"us",e:"⚡"},
+  {t:"Stronger",a:"Kanye West",g:"us",e:"💪"},{t:"Gold Digger",a:"Kanye West",g:"us",e:"💰"},
+  {t:"Runaway",a:"Kanye West",g:"us",e:"🏃"},{t:"Black Skinhead",a:"Kanye West",g:"us",e:"⚫"},
+  {t:"Ultralight Beam",a:"Kanye West",g:"rb",e:"✨"},{t:"New Slaves",a:"Kanye West",g:"us",e:"⛓️"},
+  {t:"Heartless",a:"Kanye West",g:"rb",e:"💔"},{t:"All Falls Down",a:"Kanye West",g:"us",e:"📉"},
+  {t:"Flashing Lights",a:"Kanye West",g:"us",e:"💡"},{t:"Touch the Sky",a:"Kanye West",g:"us",e:"🌅"},
+  {t:"Real Friends",a:"Kanye West",g:"us",e:"🤝"},{t:"Rockstar",a:"Post Malone",g:"trap",e:"⭐"},
+  {t:"Sunflower",a:"Post Malone",g:"rb",e:"🌻"},{t:"Circles",a:"Post Malone",g:"rb",e:"🔁"},
+  {t:"Psycho",a:"Post Malone",g:"trap",e:"🔪"},{t:"White Iverson",a:"Post Malone",g:"us",e:"🏀"},
+  {t:"Congratulations",a:"Post Malone",g:"trap",e:"🎊"},{t:"Wow.",a:"Post Malone",g:"trap",e:"😮"},
+  {t:"I Fall Apart",a:"Post Malone",g:"trap",e:"💔"},{t:"Mask Off",a:"Future",g:"trap",e:"😷"},
+  {t:"March Madness",a:"Future",g:"trap",e:"🏀"},{t:"Jumpman",a:"Future",g:"trap",e:"🐐"},
+  {t:"Low Life",a:"Future",g:"trap",e:"🌙"},{t:"Lucid Dreams",a:"Juice WRLD",g:"trap",e:"💤"},
+  {t:"All Girls Are the Same",a:"Juice WRLD",g:"trap",e:"💔"},{t:"Righteous",a:"Juice WRLD",g:"trap",e:"🕊️"},
+  {t:"Wishing Well",a:"Juice WRLD",g:"trap",e:"💫"},{t:"Robbery",a:"Juice WRLD",g:"trap",e:"🔫"},
+  {t:"Legends",a:"Juice WRLD",g:"trap",e:"👁️"},{t:"Bad and Boujee",a:"Migos",g:"trap",e:"💅"},
+  {t:"Motorsport",a:"Migos",g:"trap",e:"🏎️"},{t:"Stir Fry",a:"Migos",g:"trap",e:"🥢"},
+  {t:"Walk It Talk It",a:"Migos",g:"trap",e:"🚶"},{t:"XO Tour Llif3",a:"Lil Uzi Vert",g:"trap",e:"🖤"},
+  {t:"Money Longer",a:"Lil Uzi Vert",g:"trap",e:"💳"},{t:"The Way Life Goes",a:"Lil Uzi Vert",g:"rb",e:"💛"},
+  {t:"Just Wanna Rock",a:"Lil Uzi Vert",g:"trap",e:"🎸"},{t:"20 Min",a:"Lil Uzi Vert",g:"trap",e:"⏱️"},
+  {t:"mo bamba",a:"Sheck Wes",g:"trap",e:"🏀"},{t:"Gucci Gang",a:"Lil Pump",g:"trap",e:"💎"},
+  {t:"I Love It",a:"Kanye West",g:"trap",e:"❤️"},{t:"Bodak Yellow",a:"Cardi B",g:"us",e:"👠"},
+  {t:"WAP",a:"Cardi B",g:"us",e:"💦"},{t:"Up",a:"Cardi B",g:"trap",e:"⬆️"},
+  {t:"Bank Account",a:"21 Savage",g:"trap",e:"🏦"},{t:"a lot",a:"21 Savage",g:"us",e:"📊"},
+  {t:"No Heart",a:"21 Savage",g:"trap",e:"💔"},{t:"Knife Talk",a:"Drake",g:"trap",e:"🔱"},
+  {t:"Godzilla",a:"Eminem",g:"us",e:"🦖"},{t:"Lose Yourself",a:"Eminem",g:"us",e:"🎤"},
+  {t:"Without Me",a:"Eminem",g:"us",e:"😎"},{t:"Rap God",a:"Eminem",g:"us",e:"🌩️"},
+  {t:"KILLSHOT",a:"Eminem",g:"us",e:"🎯"},{t:"Whoppa",a:"Central Cee",g:"uk",e:"🔱"},
+  {t:"Obsessed With You",a:"Central Cee",g:"uk",e:"💭"},{t:"Loading",a:"Central Cee",g:"uk",e:"⏳"},
+  {t:"Day in the Life",a:"Central Cee",g:"uk",e:"📅"},{t:"Body",a:"Russ Millions",g:"uk",e:"💪"},
+  {t:"Thiago Silva",a:"Dave",g:"uk",e:"⚽"},{t:"Funky Friday",a:"Dave",g:"uk",e:"🎵"},
+  {t:"Streatham",a:"Dave",g:"uk",e:"🏙️"},{t:"Clash",a:"Dave",g:"uk",e:"⚡"},
+  {t:"Location",a:"Dave",g:"uk",e:"📍"},{t:"In the Fire",a:"Dave",g:"uk",e:"🔥"},
+  {t:"Vossi Bop",a:"Stormzy",g:"uk",e:"💃"},{t:"Shut Up",a:"Stormzy",g:"uk",e:"🤫"},
+  {t:"Crown",a:"Stormzy",g:"uk",e:"👑"},{t:"Mel Made Me Do It",a:"Digga D",g:"uk",e:"🎬"},
+  {t:"Bandana",a:"Headie One",g:"uk",e:"🔵"},{t:"Know Better",a:"Headie One",g:"uk",e:"📚"},
+  {t:"Introvert",a:"Little Simz",g:"uk",e:"🧠"},{t:"Woman",a:"Little Simz",g:"uk",e:"👑"},
+  {t:"Offence",a:"Little Simz",g:"uk",e:"⚔️"},{t:"Point and Kill",a:"Little Simz",g:"uk",e:"☠️"},
+  {t:"Shutdown",a:"Skepta",g:"uk",e:"🔴"},{t:"That's Not Me",a:"Skepta",g:"uk",e:"🚫"},
+  {t:"Best of Both",a:"J Hus",g:"uk",e:"⚖️"},{t:"Did You See",a:"J Hus",g:"uk",e:"👁️"},
+  {t:"Common Sense",a:"J Hus",g:"uk",e:"🧠"},{t:"Lean and Bop",a:"J Hus",g:"uk",e:"🕺"},
+  {t:"2019",a:"Nines",g:"uk",e:"📅"},{t:"Loyal to the Soil",a:"Nines",g:"uk",e:"🌱"},
+  {t:"Crop Circle",a:"Nines",g:"uk",e:"🌾"},{t:"All Night Long",a:"Tion Wayne",g:"uk",e:"🌙"},
+  {t:"Hennessy",a:"Tion Wayne",g:"uk",e:"🍾"},{t:"Options",a:"Fredo",g:"uk",e:"🎯"},
+  {t:"3x in a Row",a:"Fredo",g:"uk",e:"3️⃣"},{t:"Autobiography",a:"Ghetts",g:"uk",e:"📖"},
+  {t:"Lock Arff",a:"Giggs",g:"uk",e:"🔒"},{t:"EARFQUAKE",a:"Tyler the Creator",g:"rb",e:"🌍"},
+  {t:"See You Again",a:"Tyler the Creator",g:"rb",e:"👀"},{t:"Lumberjack",a:"Tyler the Creator",g:"us",e:"🪓"},
+  {t:"911 Mr Lonely",a:"Tyler the Creator",g:"rb",e:"📞"},{t:"WUSYANAME",a:"Tyler the Creator",g:"rb",e:"🤷"},
+  {t:"IFHY",a:"Tyler the Creator",g:"rb",e:"💚"},{t:"Heartless",a:"The Weeknd",g:"rb",e:"💔"},
+  {t:"Blinding Lights",a:"The Weeknd",g:"rb",e:"💡"},{t:"Save Your Tears",a:"The Weeknd",g:"rb",e:"😢"},
+  {t:"Starboy",a:"The Weeknd",g:"rb",e:"⭐"},{t:"Die For You",a:"The Weeknd",g:"rb",e:"🌹"},
+  {t:"Call Out My Name",a:"The Weeknd",g:"rb",e:"📢"},{t:"Can't Feel My Face",a:"The Weeknd",g:"rb",e:"😶"},
+  {t:"After Hours",a:"The Weeknd",g:"rb",e:"🌃"},{t:"Snowchild",a:"The Weeknd",g:"rb",e:"❄️"},
+  {t:"Often",a:"The Weeknd",g:"rb",e:"🔁"},{t:"ROCKSTAR",a:"DaBaby",g:"trap",e:"🎸"},
+  {t:"BOP",a:"DaBaby",g:"trap",e:"🎤"},{t:"Suge",a:"DaBaby",g:"trap",e:"💪"},
+  {t:"The Box",a:"Roddy Ricch",g:"trap",e:"📦"},{t:"Ballin",a:"Mustard",g:"trap",e:"🏀"},
+  {t:"Middle Child",a:"J. Cole",g:"us",e:"🧒"},{t:"No Role Modelz",a:"J. Cole",g:"us",e:"🚫"},
+  {t:"Power Trip",a:"J. Cole",g:"rb",e:"✈️"},{t:"KOD",a:"J. Cole",g:"us",e:"📖"},
+  {t:"ATM",a:"J. Cole",g:"trap",e:"🏧"},{t:"A Tale of 2 Citiez",a:"J. Cole",g:"us",e:"🏙️"},
+  {t:"1Train",a:"ASAP Rocky",g:"us",e:"🚂"},{t:"Fuckin Problems",a:"ASAP Rocky",g:"us",e:"😤"},
+  {t:"Praise the Lord",a:"ASAP Rocky",g:"us",e:"🙏"},{t:"Goldie",a:"ASAP Rocky",g:"us",e:"🥇"},
+  {t:"India",a:"Lil Durk",g:"trap",e:"🇮🇳"},{t:"All My Life",a:"Lil Durk",g:"trap",e:"💜"},
+  {t:"3 Headed Goat",a:"Lil Durk",g:"trap",e:"🐐"},{t:"Pushin P",a:"Gunna",g:"trap",e:"🅿️"},
+  {t:"Banking on Me",a:"Gunna",g:"trap",e:"🏦"},{t:"Ski",a:"Gunna",g:"trap",e:"⛷️"},
+  {t:"White Tee",a:"Gunna",g:"trap",e:"👕"},{t:"Drip or Drown",a:"Gunna",g:"trap",e:"💧"},
+  {t:"Anybody",a:"Young Thug",g:"trap",e:"🤷"},{t:"Wyclef Jean",a:"Young Thug",g:"trap",e:"🎸"},
+  {t:"Hot",a:"Young Thug",g:"trap",e:"🌡️"},{t:"Check",a:"Young Thug",g:"trap",e:"✅"},
+  {t:"Whole Lotta Red",a:"Playboi Carti",g:"trap",e:"🔴"},{t:"Magnolia",a:"Playboi Carti",g:"trap",e:"🌸"},
+  {t:"wokeuplikethis",a:"Playboi Carti",g:"trap",e:"💤"},{t:"Sky",a:"Playboi Carti",g:"trap",e:"☁️"},
+  {t:"If You Know You Know",a:"Pusha T",g:"us",e:"🤫"},{t:"Drug Dealers Anonymous",a:"Pusha T",g:"us",e:"💊"},
+  {t:"Infrared",a:"Pusha T",g:"us",e:"🔴"},{t:"Going Bad",a:"Meek Mill",g:"trap",e:"😈"},
+  {t:"Dreams and Nightmares",a:"Meek Mill",g:"us",e:"💭"},{t:"MONTERO",a:"Lil Nas X",g:"rb",e:"🍎"},
+  {t:"Industry Baby",a:"Lil Nas X",g:"us",e:"👶"},{t:"No Problem",a:"Chance the Rapper",g:"us",e:"🚫"},
+  {t:"Same Drugs",a:"Chance the Rapper",g:"rb",e:"💊"},{t:"All We Got",a:"Chance the Rapper",g:"us",e:"🤝"},
+  {t:"Heart on Ice",a:"Rod Wave",g:"rb",e:"🧊"},{t:"Pray 4 Love",a:"Rod Wave",g:"rb",e:"🙏"},
+  {t:"Dark Clouds",a:"Rod Wave",g:"rb",e:"🌧️"},{t:"Essence",a:"Wizkid",g:"rb",e:"✨"},
+  {t:"Mood",a:"24kGoldn",g:"trap",e:"😶"},{t:"Drip Too Hard",a:"Lil Baby",g:"trap",e:"💧"},
+  {t:"Woah",a:"Lil Baby",g:"trap",e:"😲"},{t:"The Bigger Picture",a:"Lil Baby",g:"us",e:"🖼️"},
+  {t:"Welcome to the Party",a:"Pop Smoke",g:"trap",e:"🎉"},{t:"What You Know Bout Love",a:"Pop Smoke",g:"trap",e:"❤️"},
+  {t:"For the Night",a:"Pop Smoke",g:"trap",e:"🌙"},{t:"No Flex Zone",a:"Rae Sremmurd",g:"trap",e:"💪"},
+  {t:"Black Beatles",a:"Rae Sremmurd",g:"trap",e:"🎸"},{t:"Look Alive",a:"BlocBoy JB",g:"trap",e:"👀"},
+  {t:"Bounce Back",a:"Big Sean",g:"us",e:"🏀"},{t:"I Dont Fuck With You",a:"Big Sean",g:"us",e:"🖕"},
+  {t:"Nights",a:"Frank Ocean",g:"rb",e:"🌃"},{t:"Chanel",a:"Frank Ocean",g:"rb",e:"♊"},
+  {t:"Nikes",a:"Frank Ocean",g:"rb",e:"👟"},{t:"Novacane",a:"Frank Ocean",g:"rb",e:"💉"},
+  {t:"White Ferrari",a:"Frank Ocean",g:"rb",e:"🚗"},{t:"Exchange",a:"Bryson Tiller",g:"rb",e:"🔄"},
+  {t:"Don't",a:"Bryson Tiller",g:"rb",e:"🚫"},{t:"Super Bass",a:"Nicki Minaj",g:"us",e:"🎵"},
+  {t:"Anaconda",a:"Nicki Minaj",g:"us",e:"🐍"},{t:"2 Phones",a:"Kevin Gates",g:"trap",e:"📱"},
+  {t:"Troops",a:"OsamaSon",g:"underground",e:"🧪"},{t:"X & Sex",a:"OsamaSon",g:"underground",e:"🩶"},
+  {t:"Werkin",a:"OsamaSon",g:"underground",e:"⚙️"},{t:"Pop",a:"OsamaSon",g:"underground",e:"💥"},
+  {t:"Kutta",a:"OsamaSon",g:"underground",e:"🗡️"},{t:"Freestyle",a:"OsamaSon",g:"underground",e:"🎛️"},
+  {t:"Draco",a:"OsamaSon",g:"underground",e:"🔊"},{t:"Lil O",a:"OsamaSon",g:"underground",e:"🌀"},
+  {t:"nothing like uuu",a:"Nettspend",g:"underground",e:"🫧"},{t:"We Not Like You",a:"Nettspend",g:"underground",e:"🧊"},
+  {t:"Miley Cyrus",a:"Che",g:"underground",e:"🪩"},{t:"Agenda",a:"Che",g:"underground",e:"📌"},
+  {t:"Fighting My Demons",a:"Ken Carson",g:"underground",e:"🕷️"},{t:"Jennifer's Body",a:"Ken Carson",g:"underground",e:"🧛"},
+  {t:"if looks could kill",a:"Destroy Lonely",g:"underground",e:"🕶️"},{t:"NOSTYLIST",a:"Destroy Lonely",g:"underground",e:"🧥"},
+  {t:"Money Twerk",a:"Yeat",g:"underground",e:"💸"},{t:"Sorry Bout That",a:"Yeat",g:"underground",e:"🛸"}
+];
+
+const GENRES = [
+  {id:'all', label:'Wszystkie'},
+  {id:'us', label:'US Rap'},
+  {id:'uk', label:'UK Drill'},
+  {id:'trap', label:'Trap'},
+  {id:'rb', label:'R&B'},
+  {id:'underground', label:'Underground'}
+];
+const FRAGS = [1,2,4,7,11,16];
+const PTS = [1000,800,600,450,300,150];
+const MAX = 6;
+const TARGET_PER_GENRE = 1000;
+const GENRE_QUERIES = {
+  us: ['kendrick lamar', 'drake rap', 'kanye west rap', 'eminem rap', 'j cole', 'asap rocky', 'pusha t', 'nicki minaj rap', 'cardi b rap', 'big sean'],
+  uk: ['central cee', 'dave uk rap', 'stormzy', 'skepta', 'headie one', 'digga d', 'tion wayne', 'fredo uk rap', 'little simz', 'uk drill'],
+  trap: ['travis scott', 'future trap', 'playboi carti', 'young thug', 'gunna', 'lil baby', 'pop smoke', 'migos', '21 savage', 'lil uzi vert'],
+  rb: ['the weeknd', 'frank ocean', 'tyler the creator rnb', 'bryson tiller', 'sza', 'partynextdoor', 'brent faiyaz', 'rod wave', 'wizkid essence', 'rnb hip hop'],
+  underground: ['osamason', 'nettspend', 'che', 'ken carson', 'destroy lonely', 'yeat', 'summrs', 'kankan', 'autumn rapper', 'underground rage rap']
+};
+
+let currentPreviewUrl = null;
+let audioEl = null;
+let genrePools = {};
+let genreLoading = {};
+let authMode = 'login';
+let S = {
+  score: 0,
+  streak: 0,
+  round: 1,
+  att: 0,
+  track: null,
+  playing: false,
+  pt: null,
+  wt: null,
+  genreIdx: 0,
+  hist: [],
+  done: false,
+  used: [],
+  bars: []
+};
+let user = null;
+
+const $ = id => document.getElementById(id);
+const trackKey = tr => `${tr.t}::${tr.a}`;
+
+function loadUser() {
+  try {
+    user = JSON.parse(localStorage.getItem('nexttrack_user') || 'null');
+  } catch {
+    user = null;
+  }
+  updateLoginUI();
+}
+
+function getUsers() {
+  try {
+    return JSON.parse(localStorage.getItem('nexttrack_users') || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function setUsers(users) {
+  localStorage.setItem('nexttrack_users', JSON.stringify(users));
+}
+
+function normalizeLogin(name) {
+  return name.trim().replace(/\s+/g, ' ').slice(0, 18);
+}
+
+async function apiAuth(path, payload) {
+  try {
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function authSubmit() {
+  const clean = normalizeLogin($('loginName').value);
+  const pass = $('loginPass').value;
+  const pass2 = $('loginPass2').value;
+  if (clean.length < 2) {
+    $('loginErr').textContent = 'Nazwa musi mieć minimum 2 znaki.';
+    return;
+  }
+  if (pass.length < 4) {
+    $('loginErr').textContent = 'Hasło musi mieć minimum 4 znaki.';
+    return;
+  }
+
+  const users = getUsers();
+  const key = clean.toLowerCase();
+
+  if (authMode === 'register') {
+    if (pass !== pass2) {
+      $('loginErr').textContent = 'Hasła nie są takie same.';
+      return;
+    }
+    const remote = await apiAuth('/api/register', { name: clean, password: pass });
+    if (remote && remote.ok) {
+      user = remote.user;
+      localStorage.setItem('nexttrack_user', JSON.stringify(user));
+      $('loginErr').textContent = '';
+      closeLogin();
+      updateLoginUI();
+      return;
+    }
+    if (users[key]) {
+      $('loginErr').textContent = 'Takie konto już istnieje.';
+      return;
+    }
+    users[key] = { name: clean, pass, created: Date.now(), best: 0 };
+    setUsers(users);
+  } else {
+    const remote = await apiAuth('/api/login', { name: clean, password: pass });
+    if (remote && remote.ok) {
+      user = remote.user;
+      localStorage.setItem('nexttrack_user', JSON.stringify(user));
+      $('loginErr').textContent = '';
+      closeLogin();
+      updateLoginUI();
+      return;
+    }
+    if (!users[key] || users[key].pass !== pass) {
+      $('loginErr').textContent = 'Nieprawidłowa nazwa lub hasło.';
+      return;
+    }
+  }
+
+  user = { name: users[key].name, since: Date.now() };
+  localStorage.setItem('nexttrack_user', JSON.stringify(user));
+  $('loginErr').textContent = '';
+  closeLogin();
+  updateLoginUI();
+}
+
+function logout() {
+  user = null;
+  localStorage.removeItem('nexttrack_user');
+  updateLoginUI();
+  closeLogin();
+}
+
+function updateLoginUI() {
+  const btn = $('loginBtn');
+  if (!btn) return;
+  btn.textContent = user ? user.name : 'Login';
+  btn.classList.toggle('on', !!user);
+  $('logoutBtn').style.display = user ? 'block' : 'none';
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  $('tabLogin').classList.toggle('active', mode === 'login');
+  $('tabRegister').classList.toggle('active', mode === 'register');
+  $('authTitle').textContent = mode === 'login' ? 'Logowanie' : 'Rejestracja';
+  $('authHint').textContent = mode === 'login'
+    ? 'Zaloguj się na istniejące konto.'
+    : 'Utwórz konto gracza na tym urządzeniu.';
+  $('loginSave').textContent = mode === 'login' ? 'ZALOGUJ' : 'ZAREJESTRUJ';
+  $('loginPass').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  $('pass2Row').style.display = mode === 'login' ? 'none' : 'block';
+  $('loginErr').textContent = '';
+}
+
+function openLogin() {
+  setAuthMode(user ? 'login' : authMode);
+  $('loginModal').classList.add('show');
+  $('loginModal').setAttribute('aria-hidden', 'false');
+  $('loginName').value = user ? user.name : '';
+  $('loginPass').value = '';
+  $('loginPass2').value = '';
+  $('loginErr').textContent = '';
+  setTimeout(() => $('loginName').focus(), 30);
+}
+
+function closeLogin() {
+  $('loginModal').classList.remove('show');
+  $('loginModal').setAttribute('aria-hidden', 'true');
+}
+
+function buildSlider() {
+  const opts = $('genreOptions');
+  GENRES.forEach((g, i) => {
+    const d = document.createElement('div');
+    d.className = 'genre-opt' + (i === 0 ? ' active' : '');
+    d.textContent = g.label;
+    d.addEventListener('click', () => selectGenre(i));
+    opts.appendChild(d);
+  });
+  requestAnimationFrame(() => moveThumb(0));
+}
+
+function selectGenre(idx) {
+  if (idx === S.genreIdx) return;
+  S.genreIdx = idx;
+  document.querySelectorAll('.genre-opt').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  moveThumb(idx);
+  startRound();
+  setStatus('searching', 'Zmieniono gatunek: ' + GENRES[idx].label);
+  warmGenrePool(GENRES[idx].id, true);
+}
+
+function moveThumb(idx) {
+  const track = $('genreTrack');
+  const n = GENRES.length;
+  const slotW = track.offsetWidth / n;
+  $('genreThumb').style.left = (slotW * idx + 3) + 'px';
+  $('genreThumb').style.width = Math.max(20, slotW - 6) + 'px';
+  $('genreFill').style.width = ((idx + 1) / n * 100) + '%';
+}
+
+function fetchDeezerPreview(track) {
+  if (track.p) return Promise.resolve(track.p);
+  return new Promise(resolve => {
+    const q = encodeURIComponent(`${track.t} ${track.a}`);
+    const cb = 'dzcb_' + Date.now() + '_' + Math.random().toString(16).slice(2);
+    const script = document.createElement('script');
+    const cleanup = () => {
+      delete window[cb];
+      script.remove();
+    };
+
+    window[cb] = data => {
+      cleanup();
+      const preview = data && data.data && data.data[0] && data.data[0].preview;
+      resolve(preview || null);
+    };
+
+    script.src = `https://api.deezer.com/search?q=${q}&limit=1&output=jsonp&callback=${cb}`;
+    script.onerror = () => {
+      cleanup();
+      resolve(null);
+    };
+    document.body.appendChild(script);
+
+    setTimeout(() => {
+      if (window[cb]) {
+        cleanup();
+        resolve(null);
+      }
+    }, 8000);
+  });
+}
+
+function fetchDeezerSearch(query, limit = 50, index = 0) {
+  return new Promise(resolve => {
+    const q = encodeURIComponent(query);
+    const cb = 'dzs_' + Date.now() + '_' + Math.random().toString(16).slice(2);
+    const script = document.createElement('script');
+    const cleanup = () => {
+      delete window[cb];
+      script.remove();
+    };
+
+    window[cb] = data => {
+      cleanup();
+      resolve(data && data.data ? data.data : []);
+    };
+
+    script.src = `https://api.deezer.com/search?q=${q}&limit=${limit}&index=${index}&output=jsonp&callback=${cb}`;
+    script.onerror = () => {
+      cleanup();
+      resolve([]);
+    };
+    document.body.appendChild(script);
+
+    setTimeout(() => {
+      if (window[cb]) {
+        cleanup();
+        resolve([]);
+      }
+    }, 9000);
+  });
+}
+
+function deezerToTrack(item, genre) {
+  const title = item && item.title_short || item && item.title;
+  const artist = item && item.artist && item.artist.name;
+  if (!title || !artist || !item.preview) return null;
+  return { t: title, a: artist, g: genre, e: genreEmoji(genre), p: item.preview };
+}
+
+function genreEmoji(genre) {
+  return {
+    us: '🎤',
+    uk: '🇬🇧',
+    trap: '🔥',
+    rb: '💜',
+    underground: '🧪'
+  }[genre] || '🎵';
+}
+
+function basePool(genre) {
+  return TRACKS.filter(t => genre === 'all' || t.g === genre);
+}
+
+function getPool(genre) {
+  if (genre === 'all') {
+    const merged = [...TRACKS];
+    Object.values(genrePools).forEach(pool => merged.push(...pool));
+    return uniqueTracks(merged);
+  }
+  return uniqueTracks([...basePool(genre), ...(genrePools[genre] || [])]);
+}
+
+function uniqueTracks(list) {
+  const seen = new Set();
+  return list.filter(tr => {
+    const key = trackKey(tr).toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+async function warmGenrePool(genre, foreground = false) {
+  if (genre === 'all') {
+    await Promise.all(GENRES.filter(g => g.id !== 'all').map(g => warmGenrePool(g.id, false)));
+    return;
+  }
+  if (genreLoading[genre]) return genreLoading[genre];
+  if ((genrePools[genre] || []).length >= TARGET_PER_GENRE) return;
+
+  genreLoading[genre] = (async () => {
+    const queries = GENRE_QUERIES[genre] || [];
+    const collected = genrePools[genre] || [];
+    genrePools[genre] = collected;
+
+    for (const query of queries) {
+      for (let index = 0; index < 250 && collected.length < TARGET_PER_GENRE; index += 50) {
+        const rows = await fetchDeezerSearch(query, 50, index);
+        if (!rows.length) break;
+        rows.map(row => deezerToTrack(row, genre)).filter(Boolean).forEach(tr => {
+          if (!getPool(genre).some(existing => trackKey(existing).toLowerCase() === trackKey(tr).toLowerCase())) {
+            collected.push(tr);
+          }
+        });
+        if (foreground && GENRES[S.genreIdx].id === genre && !S.done) {
+          setStatus('searching', `${GENRES[S.genreIdx].label}: ${getPool(genre).length}/${TARGET_PER_GENRE}`);
+        }
+      }
+    }
+
+    delete genreLoading[genre];
+    if (foreground && GENRES[S.genreIdx].id === genre && !S.done) {
+      setStatus(currentPreviewUrl ? 'ready' : 'searching', `${GENRES[S.genreIdx].label}: ${getPool(genre).length} utworów`);
+    }
+  })();
+
+  return genreLoading[genre];
+}
+
+function warmAllGenres() {
+  GENRES.filter(g => g.id !== 'all').forEach(g => warmGenrePool(g.id, false));
+}
+
+function initAudio() {
+  audioEl = new Audio();
+  audioEl.crossOrigin = 'anonymous';
+  audioEl.preload = 'auto';
+  audioEl.addEventListener('error', () => {
+    if (!S.done) {
+      setStatus('error', 'Niedostępne — pomijam...');
+      setTimeout(() => silentSkip(), 1000);
+    }
+  });
+  audioEl.addEventListener('canplay', () => {
+    if (S.done) return;
+    setBtnLoading(false);
+    setStatus('ready', 'Gotowe — kliknij ▶');
+    $('durInfo').textContent = 'Kliknij ▶ aby posłuchać';
+  });
+}
+
+async function loadTrack(tr) {
+  currentPreviewUrl = null;
+  setBtnLoading(true);
+  setStatus('searching', 'Szukam...');
+  if (audioEl) {
+    audioEl.pause();
+    audioEl.removeAttribute('src');
+    audioEl.load();
+  }
+
+  const url = await fetchDeezerPreview(tr);
+  if (S.track !== tr || S.done) return;
+  if (!url) {
+    setStatus('error', 'Nie znaleziono — pomijam...');
+    setBtnLoading(false);
+    setTimeout(() => {
+      if (!S.done) silentSkip();
+    }, 1200);
+    return;
+  }
+  currentPreviewUrl = url;
+  audioEl.src = url;
+  audioEl.load();
+}
+
+function silentSkip() {
+  const tr = pickTrack();
+  S.track = tr;
+  rememberTrack(tr);
+  loadTrack(tr);
+}
+
+function setStatus(cls, msg) {
+  $('sdot').className = 'sdot ' + cls;
+  $('stxt').textContent = msg;
+}
+
+function setBtnLoading(v) {
+  $('playBtn').className = 'playbtn' + (v ? ' loading' : '');
+}
+
+function setPlayIcon(paused) {
+  $('playPath').setAttribute('d', paused ? 'M8 5v14l11-7z' : 'M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+}
+
+function initWave() {
+  const wf = $('waveform');
+  wf.innerHTML = '';
+  S.bars = [];
+  for (let i = 0; i < 56; i++) {
+    const b = document.createElement('div');
+    b.className = 'wbar';
+    b.style.height = (4 + Math.random() * 38) + 'px';
+    wf.appendChild(b);
+    S.bars.push(b);
+  }
+}
+
+function pickTrack() {
+  const genre = GENRES[S.genreIdx].id;
+  const pool = getPool(genre);
+  const avail = pool.filter(t => !S.used.includes(trackKey(t)));
+  const list = avail.length ? avail : (pool.length ? pool : TRACKS);
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function rememberTrack(tr) {
+  S.used.push(trackKey(tr));
+  if (S.used.length > 50) S.used.shift();
+}
+
+function startRound() {
+  S.att = 0;
+  S.done = false;
+  S.playing = false;
+  clearInterval(S.wt);
+  clearTimeout(S.pt);
+  if (audioEl) {
+    audioEl.pause();
+    audioEl.currentTime = 0;
+  }
+
+  const tr = pickTrack();
+  S.track = tr;
+  rememberTrack(tr);
+
+  $('tTitle').textContent = '— — —';
+  $('tArtist').textContent = 'Odgadnij utwór';
+  $('rNum').textContent = S.round;
+  $('sRound').textContent = S.round;
+  const art = $('tArt');
+  art.className = 'tart';
+  art.innerHTML = '<span class="tart-q">?</span>';
+  $('fragSec').textContent = FRAGS[0] + 's';
+  setPlayIcon(true);
+  updateDots();
+  initWave();
+
+  const inp = $('ainput');
+  inp.value = '';
+  inp.className = 'ainput';
+  inp.disabled = false;
+  $('btnSub').disabled = false;
+  $('btnSkip').disabled = false;
+  $('suggs').style.display = 'none';
+  $('insec').style.display = 'block';
+  $('resbox').style.display = 'none';
+  $('attLabel').textContent = MAX + ' prób';
+  $('durInfo').textContent = 'Szukam...';
+
+  loadTrack(tr);
+}
+
+function updateDots() {
+  for (let i = 0; i < MAX; i++) {
+    const d = $('d' + i);
+    d.className = 'adot';
+    d.textContent = i + 1;
+    if (i < S.att) d.classList.add('bad');
+    else if (i === S.att) d.classList.add('cur');
+  }
+}
+
+function tryPlay() {
+  if (S.done) return;
+  if (!currentPreviewUrl) {
+    setStatus('searching', 'Jeszcze ładuję...');
+    return;
+  }
+  S.playing ? stopPlay() : startPlay();
+}
+
+function startPlay() {
+  if (!audioEl || !currentPreviewUrl) return;
+  S.playing = true;
+  setPlayIcon(false);
+  setStatus('playing', 'Odtwarzanie...');
+  const fs = FRAGS[Math.min(S.att, FRAGS.length - 1)];
+  audioEl.currentTime = Math.min(5, Math.max(0, audioEl.duration || 30) - fs);
+  audioEl.play().catch(() => {
+    stopPlay();
+    setStatus('error', 'Przeglądarka zablokowała audio');
+  });
+  S.bars.forEach(b => b.className = 'wbar');
+  let bi = 0;
+  const nb = S.bars.length;
+  const iv = (fs * 1000) / nb;
+  S.wt = setInterval(() => {
+    if (bi < nb) {
+      S.bars[bi].classList.add('lit');
+      bi++;
+      $('durInfo').textContent = ((bi / nb) * fs).toFixed(1) + 's / ' + fs + 's';
+    }
+  }, iv);
+  S.pt = setTimeout(() => {
+    stopPlay();
+    S.bars.forEach(b => b.className = 'wbar');
+  }, fs * 1000);
+}
+
+function stopPlay() {
+  S.playing = false;
+  clearInterval(S.wt);
+  clearTimeout(S.pt);
+  if (audioEl) audioEl.pause();
+  setPlayIcon(true);
+  $('durInfo').textContent = currentPreviewUrl ? 'Kliknij ▶ aby posłuchać' : 'Szukam...';
+  setStatus(currentPreviewUrl ? 'ready' : 'searching', currentPreviewUrl ? 'Gotowe — kliknij ▶' : 'Szukam...');
+}
+
+function onInp(v) {
+  const sg = $('suggs');
+  if (v.length < 2) {
+    sg.style.display = 'none';
+    return;
+  }
+  const q = v.toLowerCase();
+  const genre = GENRES[S.genreIdx].id;
+  const pool = getPool(genre);
+  const matches = pool
+    .filter(t => t.t.toLowerCase().includes(q) || t.a.toLowerCase().includes(q))
+    .slice(0, 5);
+
+  if (!matches.length) {
+    sg.style.display = 'none';
+    return;
+  }
+
+  sg.innerHTML = '';
+  matches.forEach(t => {
+    const item = document.createElement('div');
+    item.className = 'sugitem';
+    item.innerHTML = `<div class="sugico">${t.e}</div><div><div class="sug-t"></div><div class="sug-a"></div></div>`;
+    item.querySelector('.sug-t').textContent = t.t;
+    item.querySelector('.sug-a').textContent = t.a;
+    item.addEventListener('click', () => selS(t.t, t.a));
+    sg.appendChild(item);
+  });
+  sg.style.display = 'block';
+}
+
+function selS(ti, ar) {
+  $('ainput').value = ti + ' - ' + ar;
+  $('suggs').style.display = 'none';
+}
+
+function norm(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').trim();
+}
+
+function submit() {
+  if (S.done || !S.track) return;
+  const v = $('ainput').value.trim();
+  if (!v) return;
+  const nv = norm(v);
+  const nt = norm(S.track.t);
+  const na = norm(S.track.a);
+  const ok = nv.includes(nt) || nt.includes(nv) || nv.includes(na) || na.includes(nv) || (nv.length > 3 && (nt.startsWith(nv) || nv.startsWith(nt)));
+  if (ok) {
+    winRound();
+    return;
+  }
+  S.att++;
+  const inp = $('ainput');
+  inp.className = 'ainput no';
+  setTimeout(() => {
+    inp.className = 'ainput';
+    inp.value = '';
+  }, 600);
+  $('suggs').style.display = 'none';
+  if (S.att >= MAX) {
+    loseRound();
+    return;
+  }
+  $('fragSec').textContent = FRAGS[Math.min(S.att, FRAGS.length - 1)] + 's';
+  $('attLabel').textContent = (MAX - S.att) + ' prób';
+  updateDots();
+}
+
+function skip() {
+  if (S.done) return;
+  S.att++;
+  if (S.att >= MAX) {
+    loseRound();
+    return;
+  }
+  $('fragSec').textContent = FRAGS[Math.min(S.att, FRAGS.length - 1)] + 's';
+  $('attLabel').textContent = (MAX - S.att) + ' prób';
+  updateDots();
+}
+
+function winRound() {
+  S.done = true;
+  stopPlay();
+  const pts = PTS[Math.min(S.att, PTS.length - 1)];
+  S.score += pts;
+  S.streak++;
+  S.round++;
+  const inp = $('ainput');
+  inp.value = S.track.t + ' - ' + S.track.a;
+  inp.className = 'ainput ok';
+  inp.disabled = true;
+  $('btnSub').disabled = true;
+  $('btnSkip').disabled = true;
+  reveal();
+  showRes(true, pts);
+  addHist(true, pts);
+  updateUI();
+  animPts(pts);
+  if (audioEl && currentPreviewUrl) {
+    audioEl.currentTime = 5;
+    audioEl.play().catch(() => {});
+    setTimeout(() => {
+      if (audioEl) audioEl.pause();
+    }, 3500);
+  }
+}
+
+function loseRound() {
+  S.done = true;
+  stopPlay();
+  S.streak = 0;
+  S.round++;
+  $('ainput').disabled = true;
+  $('btnSub').disabled = true;
+  $('btnSkip').disabled = true;
+  reveal();
+  showRes(false, 0);
+  addHist(false, 0);
+  updateUI();
+}
+
+function reveal() {
+  $('tTitle').textContent = S.track.t;
+  $('tArtist').textContent = S.track.a;
+  const art = $('tArt');
+  art.className = 'tart on';
+  art.innerHTML = '<span style="font-size:24px">' + S.track.e + '</span>';
+}
+
+function showRes(win, pts) {
+  $('resIco').textContent = win ? '🎯' : '💀';
+  const lbl = $('resLbl');
+  lbl.textContent = win ? 'TRAFIŁEŚ!' : 'PUDŁO!';
+  lbl.className = 'reslbl ' + (win ? 'w' : 'l');
+  $('resTit').textContent = S.track.t;
+  $('resArt').textContent = S.track.a;
+  $('resPts').textContent = win ? '+' + pts : '0';
+  $('insec').style.display = 'none';
+  $('resbox').style.display = 'block';
+}
+
+function nextRound() {
+  startRound();
+}
+
+function addHist(win, pts) {
+  S.hist.unshift({tr:S.track, win, pts});
+  if (S.hist.length > 6) S.hist.pop();
+  $('histList').innerHTML = '';
+  S.hist.forEach(h => {
+    const item = document.createElement('div');
+    item.className = 'histitem';
+    item.innerHTML = `<div class="hdot ${h.win ? 'w' : 'l'}"></div><div class="hinfo"><div class="ht"></div><div class="ha"></div></div><div class="hp"></div>`;
+    item.querySelector('.ht').textContent = h.tr.t;
+    item.querySelector('.ha').textContent = h.tr.a;
+    item.querySelector('.hp').textContent = h.win ? '+' + h.pts : '—';
+    $('histList').appendChild(item);
+  });
+}
+
+function updateUI() {
+  $('sScore').textContent = S.score;
+  $('sStreak').textContent = S.streak;
+}
+
+function animPts(pts) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;left:50%;top:38%;font-family:Unbounded,sans-serif;font-weight:900;font-size:30px;color:#a78bfa;z-index:9999;opacity:0;pointer-events:none;letter-spacing:0;text-shadow:0 0 22px rgba(167,139,250,.6)';
+  el.textContent = '+' + pts;
+  document.body.appendChild(el);
+  el.style.animation = 'spop .9s cubic-bezier(.16,1,.3,1) forwards';
+  setTimeout(() => el.remove(), 950);
+}
+
+function bindEvents() {
+  $('waveform').addEventListener('click', tryPlay);
+  $('playBtn').addEventListener('click', tryPlay);
+  $('btnSub').addEventListener('click', submit);
+  $('btnSkip').addEventListener('click', skip);
+  $('btnNext').addEventListener('click', nextRound);
+  $('loginBtn').addEventListener('click', openLogin);
+  $('loginModal').addEventListener('click', e => {
+    if (e.target === $('loginModal')) closeLogin();
+  });
+  ['loginName', 'loginPass', 'loginPass2'].forEach(id => {
+    $(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') authSubmit();
+      if (e.key === 'Escape') closeLogin();
+    });
+  });
+  $('ainput').addEventListener('input', e => onInp(e.target.value));
+  $('ainput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submit();
+  });
+  window.addEventListener('resize', () => moveThumb(S.genreIdx));
+}
+
+buildSlider();
+bindEvents();
+loadUser();
+initAudio();
+warmAllGenres();
+startRound();
+</script>
+</body>
+</html>
